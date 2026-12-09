@@ -21,7 +21,7 @@
     const inv = SGHinv.forBase(b), ve = inv.veblen, eng = ve.eng;
     const api = {
       b, inv, eng, veblen: ve,
-      g: (a) => (SGHv.isBinary(a) ? eng.g(a) : { value: ve.g(a).value, approx: false }),
+      g: (a) => (SGHv.isBinary(a) ? eng.g(a) : Object.assign({ approx: false }, ve.g(a))), // may carry marker: true and a note
       explain: (a) => (SGHv.isBinary(a) ? eng.explain(a) : []),
       walk: (a, n) => (SGHv.isBinary(a) ? eng.walk(a, n) : []),
       base: (L) => eng.base(L), maxOrdInt: (n) => eng.maxOrdInt(n), limit: () => eng.limit(),
@@ -223,7 +223,7 @@
   }
   // engine ordinal → display object (CNF stays structured for the nested sub/superscript display)
   function engineToDisp(a, trunc) {
-    const isCNF = (x) => x.every((t) => t.lam.length === 0 && !(t.hi && t.hi.length) && isCNF(t.arg));
+    const isCNF = (x) => x.every((t) => t.lam.length === 0 && !(t.hi && t.hi.length) && !(t.tf && t.tf.length) && isCNF(t.arg));
     if (!a.length) return N(0);
     if (isCNF(a)) {
       const conv = (x) => {
@@ -399,8 +399,16 @@
     for (let i = 0; i < 70; i++) { const mid = (lo + hi) / 2; if (evalAt(Math.pow(10, mid)).lt(v)) lo = mid; else hi = mid; }
     return Math.pow(10, (lo + hi) / 2);
   }
+  // dominant() solves for the argument by bisection and can take ~0.5 s at ω^ω; every panel asks for it,
+  // so the answer is kept per value.
+  const domCache = new Map();
   function dominant(v) {
     v = num(v);
+    const key = JSON.stringify(v.toJSON());
+    if (!domCache.has(key)) { if (domCache.size > 500) domCache.clear(); domCache.set(key, dominantRaw(v)); }
+    return domCache.get(key);
+  }
+  function dominantRaw(v) {
     const j = v.toJSON();
     if (j.layer > 0) return { kind: 'layer', text: 'level ≥ ω^ω (layer ' + j.layer + ')' };
     const r0 = j.array[0];

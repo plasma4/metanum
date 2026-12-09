@@ -25,7 +25,9 @@ for (const s of ORDER) check('A print then parse ' + s, V.cmp(P(T(P(s))), P(s)) 
 const LADDER = ['e_0', 'phi(w,0)', 'phi(e_0,0)', 'phi(phi(e_0,0),0)', 'G_0', 'phi(G_0+1,0)', 'G_1', 'G_2', 'G_w', 'G_{w^2+3}', 'G_{e_0}', 'G_{G_0}', 'phi(1,1,0)', 'phi(1,1,1)', 'phi(1,1,w)', 'phi(1,2,0)', 'phi(1,9,0)',
   'phi(1,w,0)', 'phi(1,w,1)', 'phi(1,w+1,0)', 'phi(1,w^2,0)', 'phi(1,w^w,0)', 'phi(1,e_0,0)', 'phi(1,G_0,0)', 'phi(2,0,0)', 'phi(2,0,1)', 'phi(2,1,0)', 'phi(2,w,3)', 'phi(3,0,0)', 'phi(9,9,0)', 'phi(w,0,0)', 'phi(w,0,1)', 'phi(w,1,0)',
   'phi(w+1,0,0)', 'phi(w^2,0,0)', 'phi(w^w,0,0)', 'phi(e_0,0,0)', 'phi(G_0,0,0)', 'phi(1,0,0,0)', 'phi(1,0,0,1)', 'phi(1,0,1,0)', 'phi(1,0,w,0)', 'phi(1,0,e_0,0)', 'phi(1,1,0,0)', 'phi(1,w,0,0)', 'phi(2,0,0,0)', 'phi(w,0,0,0)',
-  'phi(e_0,0,0,0)', 'phi(1,0,0,0,0)', 'phi(1,0,0,0,0,0)', 'phi(3,0,2,0,1,5)', 'phi(1,0,0,0,0,0,0,0,0,0,0)'];
+  'phi(e_0,0,0,0)', 'phi(1,0,0,0,0)', 'phi(1,0,0,0,0,0)', 'phi(3,0,2,0,1,5)', 'phi(1@9)',
+  // positions from ω up: the small Veblen ordinal φ(1@ω) and the levels MetaNum still stores exactly (below ω^19)
+  'phi(1@w)', 'phi(1@w,1)', 'phi(1@w,w)', 'phi(1@w,e_0)', 'phi(1@w,1@1)', 'phi(1@w,3@2,5)', 'phi(1@w,9@9)', 'phi(2@w)', 'phi(9@w,9@9)', 'phi(w@w)', 'phi(e_0@w)', 'phi(1@w+1)', 'phi(1@w+1,1@w)', 'phi(1@w+2)', 'phi(3@w+2,1@w,4@3,e_0)', 'phi(1@w+9)'];
 {
   const inv = I.forBase(10), e = inv.veblen;
   check('B g(Γ₀) is the limit of the two-argument engine', e.g(P('G_0')).value.cmp(e.eng.limit()) === 0);
@@ -58,7 +60,7 @@ for (const b of [10, 3, 2]) {
   let prev = null, prevL = '';
   for (const [label, v] of vals) {
     let r; try { r = inv.read(v, { ms: 300, budget: 150 }); } catch (x) { check('C reads ' + label, false, x.message); continue; }
-    if (!r.ord) { check('C ' + label + ' is named', r.kind === 'level' && /ψ/.test(r.text), r.text); continue; }
+    if (!r.ord) { check('C ' + label + ' is named', r.kind === 'level' && /ψ/.test(r.psi) && /^φ\(|^ψ/.test(r.text), r.text); continue; }
     const back = e.g(r.ord).value;
     check('C reading of ' + label + ' is not above it', back.lte(v), r.text.slice(0, 60) + ' → ' + J(back) + ' > ' + J(v));
     if (!r.trunc) check('C complete reading of ' + label + ' is exact', back.cmp(v) === 0, r.text.slice(0, 60));
@@ -72,11 +74,65 @@ for (const b of [10, 3, 2]) {
   const inv = I.forBase(10), X = M(10);
   for (const [n, v, want] of [['iterate(1e20)', X.iterate(1e20), /Ω\^ω|Ω\^\(ω/], ['aperixxate(5)', X.aperixxate(5), /Ω\^4·ω/], ['epsilonate(3)', X.epsilonate(3), /Ω\^2·ω/], ['epsilonate(10)', X.epsilonate(10), /Ω↑↑10/], ['epsilonate(9e15)', X.epsilonate(9e15), /Ω↑↑/]]) {
     const r = inv.read(v);
-    check('D ' + n + ' is named by its level', r.kind === 'level' && want.test(r.text), r.text);
+    check('D ' + n + ' is named by its level', r.kind === 'level' && want.test(r.psi), r.psi);
   }
   check('D Infinity is reported, not read', inv.read(X.epsilonate(1e16)).text === '∞');
   check('D fgh of 10↑↑↑5', inv.fgh(X.arrow(3)(5)) === 'f_4(5)', inv.fgh(X.arrow(3)(5)));
   check('D fgh of Graham', inv.fgh(M.GRAHAMS_NUMBER) === 'f_{ω+1}(65)', inv.fgh(M.GRAHAMS_NUMBER));
+}
+// ── E. positions written with @: notation, fundamental sequences, brackets, level names ──
+{
+  // notation
+  const AT = ['phi(1@8)', 'phi(1@9)', 'SVO', 'SVO+1', 'e_{SVO+1}', 'phi(1@w,1)', 'phi(1@w,w)', 'phi(1@w,SVO+1)', 'phi(1@w,1@1)', 'phi(1@w,1@2)', 'phi(1@w,5@9)', 'phi(2@w)', 'phi(w@w)', 'phi(SVO@w)', 'phi(1@w+1)',
+    'phi(1@w+1,1@w)', 'phi(1@w+2)', 'phi(1@w*2)', 'phi(1@w^2)', 'phi(1@e_0)', 'phi(1@G_0)', 'phi(1@SVO)', 'phi(1@SVO,1)', 'phi(2@SVO)', 'phi(1@SVO+1)', 'phi(1@phi(1@SVO))'];
+  for (let i = 1; i < AT.length; i++) check('E ' + AT[i - 1] + ' < ' + AT[i], V.cmp(P(AT[i - 1]), P(AT[i])) < 0 && V.cmp(P(AT[i]), P(AT[i - 1])) > 0);
+  for (const s of AT) check('E print then parse ' + s, V.cmp(P(T(P(s))), P(s)) === 0, T(P(s)));
+  check('E φ(1@2) is Γ₀', T(P('phi(1@2)')) === 'Γ_0' && V.cmp(P('phi(1@3)'), P('phi(1,0,0,0)')) === 0);
+  check('E SVO is a fixed point of every finite position', T(P('phi(SVO@3)')) === 'φ(1@ω)' && T(P('phi(SVO,0)')) === 'φ(1@ω)' && T(P('w^SVO')) === 'φ(1@ω)');
+  check('E φ(1@(ω+1)) is a fixed point of x ↦ φ(x@ω)', T(P('phi(phi(1@w+1)@w)')) === 'φ(1@(ω + 1))', T(P('phi(phi(1@w+1)@w)')));
+  check('E a long list prints with @', T(P('phi(1,0,0,0,0,0,0,0,0,0,0)')) === 'φ(1@10)' && T(P('phi(1,0,0,0,0)')) === 'φ(1, 0, 0, 0, 0)');
+  let threw = ''; try { P('phi(1@(1,0))'); } catch (x) { threw = x.message; }
+  check('E a list position is refused with a reason', /large Veblen/.test(threw), threw);
+
+  for (const b of [10, 3, 2]) {
+    const e = I.forBase(b).veblen, g = (s) => e.g(P(s)).value;
+    const same = (x, y) => check('E base ' + b + ': g(' + x + ') = g(' + y + ')', g(x).cmp(g(y)) === 0, J(g(x)) + ' vs ' + J(g(y)));
+    // each line is λ and λ[b] for the standard fundamental sequence of λ
+    same('phi(1@w)', 'phi(1@' + b + ')');                       // φ(1@ω)[n] = φ(1@n)
+    same('phi(1@w,w)', 'phi(1@w,' + b + ')');                   // a limit last argument
+    same('phi(1@w,1)', 'phi(1@' + b + ',SVO+1)');               // the next common fixed point after SVO
+    same('phi(1@w,2)', 'phi(1@' + b + ',phi(1@w,1)+1)');
+    same('phi(2@w)', 'phi(1@w,1@' + b + ')');                   // φ(2@ω)[n] = φ(1@ω, 1@n)
+    same('phi(1@w+1)', 'phi(1@' + (b + 1) + ')');               // position ω+1 is index b
+    same('phi(w@w)', 'phi(' + b + '@w)');                       // a limit argument at a limit position
+    let x = V.ZERO; for (let k = 0; k <= b; k++) x = [V.phiTerm([], V.ZERO, [{ p: V.W, a: x }])];
+    check('E base ' + b + ': φ(1@(ω+1)) is x ↦ φ(x@ω) nested b+1 times', e.g(x).value.cmp(g('phi(1@w+1)')) === 0, J(e.g(x).value) + ' vs ' + J(g('phi(1@w+1)')));
+  }
+  {
+    const inv = I.forBase(10), e = inv.veblen, X = M(10), g = (s) => e.g(P(s));
+    for (let k = 0; k <= 9; k++) {
+      const s = k ? 'phi(1@w+' + k + ')' : 'phi(1@w)', v = g(s);
+      check('E 10{ω^ω}' + (9 + k) + ' < g(' + s + ') < 10{ω^ω}' + (10 + k), !v.marker && X.iterate(9 + k).lt(v.value) && (k === 9 || v.value.lt(X.iterate(10 + k))), J(v.value));
+    }
+    // past ω^18 only the level's marker exists
+    for (const [s, want] of [['phi(1@w*2)', '[[10],[1,19]] L1'], ['phi(1@w^2)', '[[10],[1,99]] L1'], ['phi(1@e_0)', '[[10000000000,8],[1,0,1]] L1'], ['phi(1@SVO)', '[[10000000000,8],[1,0,1]] L1']]) {
+      const v = g(s);
+      check('E g(' + s + ') is the marker ' + want, v.marker === true && J(v.value) === want, J(v.value));
+      check('E the marker of ' + s + ' is above every exact value', v.value.gt(g('phi(1@w+9)').value));
+    }
+    check('E markers keep the order', g('phi(1@w*2)').value.lt(g('phi(1@w^2)').value) && g('phi(1@w^2)').value.lt(g('phi(1@e_0)').value));
+    const lvoAbove = M.fromObject({ sign: 1, layer: 1, array: [[10], [2, 0, 1]] }); // 10{ω^ω·2}10
+    check('E every φ(1@φ(1@…)) stays below 10{ω^ω·2}10', g('phi(1@phi(1@SVO))').value.lt(lvoAbove));
+    // level names: these four rows are in the archive's table of ψ against @
+    const name = (a, l) => inv.read(M.fromObject({ sign: 1, layer: l, array: a }));
+    for (const [a, l, at, psi] of [[[[10], [1, 0, 1]], 1, 'φ(1@ω)', 'ψ(Ω^(Ω^ω))'], [[[10], [1, 0, 2]], 1, 'φ(1@(1,ω))', 'ψ(Ω^(Ω^(Ω + ω)))'], [[[10], [1, 0, 0, 1]], 1, 'φ(1@(ω,0))', 'ψ(Ω^(Ω^(Ω·ω)))'], [[[10], [1, 0, 1]], 2, 'φ(1@(1@ω))', 'ψ(Ω^(Ω^(Ω^ω)))'],
+      [[[10], [2, 0, 1]], 1, 'φ(1@(1,0), 1@ω)', 'ψ(Ω^(Ω^Ω + Ω^ω))'], [[[10], [1, 1, 1]], 1, 'φ(ω@(1,0))', 'ψ(Ω^(Ω^Ω·ω))'], [[[10], [1, 25]], 1, 'φ(ω@(ω·2 + 5))', 'ψ(Ω^(Ω^(ω·2 + 4)·ω))']]) {
+      const r = name(a, l);
+      check('E ' + JSON.stringify(a) + ' L' + l + ' is ' + at, r.text === at && r.psi === psi, r.text + ' | ' + r.psi);
+    }
+    check('E epsilonate(4) nests the positions', inv.read(X.epsilonate(4)).text === 'φ(1@(1@(ω,0,0)))', inv.read(X.epsilonate(4)).text);
+    check('E the marker of φ(1@ε₀) reads back as φ(1@ε₀)', inv.read(g('phi(1@e_0)').value).text === 'φ(1@ε_0)', inv.read(g('phi(1@e_0)').value).text);
+  }
 }
 console.log('GATE | PASS=' + pass + ' FAIL=' + fail + ' => exit code ' + (fail ? 1 : 0));
 process.exitCode = fail ? 1 : 0;

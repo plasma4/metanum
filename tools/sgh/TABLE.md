@@ -164,9 +164,36 @@ Once g(λ) passes 2^53 the arrow count no longer fits a level. MetaNum stores "1
 | φ(1, 0, 0, 0, 0) | (10{ω^3})^9 (10{ω^2})^9 (10{ω})^9 (10^)^8 10^10 | `1.000Aaab10` | f_{ω^3+1}(11) |  |
 | φ(1, 0, 0, 0, 0, 0) | (10{ω^4})^9 (10{ω^3})^9 (10{ω^2})^9 (10{ω})^9 … | `!1.000H10` | f_{ω^4+1}(11) |  |
 | φ(1, 0, 0, 0, 0, 0, 0) | (10{ω^5})^9 (10{ω^4})^9 (10{ω^3})^9 (10{ω^2})^9 … | `!1.000I10` | f_{ω^5+1}(11) |  |
-| φ(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) | (10{ω^9})^9 (10{ω^8})^9 (10{ω^7})^9 (10{ω^6})^9 … | `!1.000M10` | f_{ω^9+1}(11) | 11 arguments: level ω^9, the last before ω^ω at base 10 |
+| φ(1@9) | (10{ω^8})^9 (10{ω^7})^9 (10{ω^6})^9 (10{ω^5})^9 … | `!1.000L10` | f_{ω^8+1}(11) | 1 then nine zeros, written φ(1@9): "1 at position 9" |
 
-## 7. MetaNum's own operators, read back
+## 7. Positions that are ordinals: the small Veblen ordinal and up
+
+φ(1@ω) is "1 at position ω", the limit of adding arguments: the small Veblen ordinal (SVO). At base 10 position ω is position 10, so g(SVO) = g(φ(1@10)): level ω^9. A position P is the level digit ω^(g(P)−1). MetaNum stores levels below ω^19 exactly, which at base 10 is every position below ω·2. Past that only a marker for the level exists.
+
+| Ordinal α | g_α(10), as stored | MetaNum prints | FGH, roughly | Note |
+| --- | --- | --- | --- | --- |
+| φ(1@ω) | (10{ω^9})^9 (10{ω^8})^9 (10{ω^7})^9 (10{ω^6})^9 … | `!1.000M10` | f_{ω^9+1}(11) | Small Veblen ordinal. Between 10{ω^ω}9 and 10{ω^ω}10 |
+| φ(1@ω) + 1 | (10{ω^9})^9 (10{ω^8})^9 (10{ω^7})^9 (10{ω^6})^9 … | `!1.000M10` | f_{ω^9+1}(11) |  |
+| φ(1@ω, 1@0) | (10{ω^9})^19 (10{ω^8})^9 (10{ω^7})^9 (10{ω^6})^9 … | `!1.000M20` | f_{ω^9+1}(21) | the next ordinal closed under every finite position: 10 more applications of 10{ω^9} |
+| φ(1@ω, ω@0) | (10{ω^9})^109 (10{ω^8})^9 (10{ω^7})^9 (10{ω^6})^9 … | `!1.000M110` | f_{ω^9+1}(111) |  |
+| φ(1@ω, ε_0@0) | (10{ω^9+1})^1 (10^)^8 10^10 | `Aaaaaaaaab1.000F10` | f_{ω^9+2}(3) | the count passed 2^53: one application of 10{ω^9+1} |
+| φ(1@ω, 1@1) | (10{ω^9+1})^10 (10{ω^9})^9 (10{ω^8})^9 (10{ω^7})^9 … | `!1.000M11` | f_{ω^9+2}(12) | level ω^9 + 1 |
+| φ(1@ω, 3@2, 5@0) | (10{ω^9+ω·3})^60 (10{ω^9+ω·2})^10 (10{ω^9+ω})^10 (10{ω^9})^9 … | `!1.000M61` | f_{ω^9+ω·3+1}(62) |  |
+| φ(2@ω) | (10{ω^9·2})^10 (10{ω^9})^9 (10{ω^8})^9 (10{ω^7})^9 … | `!1.000M11` | f_{ω^9·2+1}(12) | level ω^9·2 |
+| φ(ω@ω) | (10{ω^9·10})^10 (10{ω^9·9})^10 (10{ω^9·8})^10 (10{ω^9·7})^10 … | `!1.000M11` | f_{ω^9·10+1}(12) | level ω^9·10 |
+| φ(ε_0@ω) | (10{ω^10})^1 (10^)^8 10^10 | `!N1.000F10` | f_{ω^10+1}(3) | a huge argument at position ω: 10{ω^10} applied to it |
+| φ(1@(ω + 1)) | (10{ω^10})^9 (10{ω^9})^9 (10{ω^8})^9 (10{ω^7})^9 … | `!1.000N10` | f_{ω^10+1}(11) | level ω^10: first fixed point of x ↦ φ(x@ω) |
+| φ(1@(ω + 2)) | (10{ω^11})^9 (10{ω^10})^9 (10{ω^9})^9 (10{ω^8})^9 … | `!1.000O10` | f_{ω^11+1}(11) |  |
+| φ(1@(ω + 9)) | (10{ω^18})^9 (10{ω^17})^9 (10{ω^16})^9 (10{ω^15})^9 … | `!1.000U10` | f_{ω^18+1}(11) | level ω^18: the last level MetaNum stores exactly |
+| φ(1@(ω·2)) | layer 1: 10{ω^19} on 10 | `!W10` | f_{ω^19}(10) | level ω^19. `[[10],[1,19]]` at layer 1 is 10{ω^19}10. Marker only: the value is at least this |
+| φ(1@ω^2) | layer 1: 10{ω^99} on 10 | `!1Aa99` | f_{ω^99}(10) | level ω^99. Marker only: the value is at least this |
+| φ(1@ω^ω) | layer 1: 10{ω^9999999999} on 10 | `! [10] [1,9999999999]` | f_{ω^9999999999}(10) | level ω^(10^10 − 1). Marker only: the value is at least this |
+| φ(1@ε_0) | layer 1: 10{ω^ω} on (10^)^8 10^10 | `!2.000AaEEEEEEEE10000000000` | f_{ω^ω}(X) | the position passed 2^53: 10{ω^ω} applied to 10↑↑10. Marker only: the value is at least this |
+| φ(1@Γ_0) | layer 1: 10{ω^ω} on (10^)^8 10^10 | `!2.000AaEEEEEEEE10000000000` | f_{ω^ω}(X) | MetaNum cannot hold 10{ω^ω}(g(Γ₀)): same marker as the row above. Marker only: the value is at least this |
+| φ(1@φ(1@ω)) | layer 1: 10{ω^ω} on (10^)^8 10^10 | `!2.000AaEEEEEEEE10000000000` | f_{ω^ω}(X) | the second step towards the large Veblen ordinal; same marker again. Marker only: the value is at least this |
+| large Veblen ordinal = limit of φ(1@φ(1@…)) = φ(1@(1,0)) = ψ(Ω^Ω^Ω) | 10{ω^ω} applied 10 times, about 10{ω^ω+1}11. No MetaNum form: above every `!Aa…` marker with one count, below `!AaAa10` | — | f_{ω^ω+1}(11) | Not a term of this notation (it is where φ(1@P) = P). See the note at the end |
+
+## 8. MetaNum's own operators, read back
 
 The left column is what the inverse reads from the value. The ordinals look irregular because MetaNum builds 10{β}10 from saturated counts of 8, while φ(…, 0) sits at counts of 9 or 10.
 
@@ -186,27 +213,32 @@ The left column is what the inverse reads from the value. The ordinals look irre
 | φ(φ(φ(φ(φ(φ(φ(φ(9, 9, 0), 0, 0), 0, 0), 0, 0), 0, 0), 0, 0), 0, 0), 0,… | (10{ω^2})^8 (10{ω·9+9})^8 (10{ω·9+8})^8 (10{ω·9+7})^8 … | `1.000Aab9` | f_{ω^2+1}(10) | This is 10{ω²+1}10 = `megote(10)` |
 | φ(9, 9, 8, φ(9, 9, 8, φ(9, 9, 8, φ(9, 9, 8, φ(9, 9, 8, φ(9, 9, 8, φ(9,… | (10{ω^2·9+ω·9+9})^8 (10{ω^2·9+ω·9+8})^8 (10{ω^2·9+ω·9+7})^8 (10{ω^2·9+ω·9+6})^8 … | `!2.000Aa3` | f_{ω^2·9+ω·9+10}(10) | This is 10{ω³}10 = `aperiatote(10)` |
 | φ(9, 9, 9, 8, φ(9, 9, 9, 8, φ(9, 9, 9, 8, φ(9, 9, 9, 8, φ(9, 9, 9, 8, … | (10{ω^3·9+ω^2·9+ω·9+9})^8 (10{ω^3·9+ω^2·9+ω·9+8})^8 (10{ω^3·9+ω^2·9+ω·9+7})^8 (10{ω^3·9+ω^2·9+ … | `!2.000Aa4` | f_{ω^3·9+ω^2·9+ω·9+10}(10) | This is 10{ω⁴}10 = `aperioguate(10)` |
-| φ(9, 9, 9, 9, 9, 9, 9, 9, 9, 8, φ(9, 9, 9, 9, 9, 9, 9, 9, 9, 8, φ(9, 9… | (10{ω^9·9+ω^8·9+ω^7·9+ω^6·9+ω^5·9+ω^4·9+ω^3·9+ω^2·9+ω·9+9})^8 (10{ω^9·9+ω^8·9+ω^7·9+ω^6·9+ω^5· … | `!2.000Aa10` | f_{ω^9·9+ω^8·9+ω^7·9+ω^6·9+ω^5·9+ω^4·9+ω^3·9+ω^2·9+ω·9+10}(10) | At base 10 this is still level ω^9·9 + …: just below the small Veblen ordinal. This is 10{ω^ω}10 = `iterate(10)` |
+| φ(8, 8, 8, 8, 8, 8, 8, 8, 7, φ(8, 8, 8, 8, 8, 8, 8, 8, 7, φ(8, 8, 8, 8… | (10{ω^8·8+ω^7·8+ω^6·8+ω^5·8+ω^4·8+ω^3·8+ω^2·8+ω·8+8})^7 (10{ω^8·8+ω^7·8+ω^6·8+ω^5·8+ω^4·8+ω^3· … | `!1.000L8` | f_{ω^8·8+ω^7·8+ω^6·8+ω^5·8+ω^4·8+ω^3·8+ω^2·8+ω·8+9}(9) | Level ω^8·8 + …: just below the small Veblen ordinal. This is 10{ω^ω}9 = `iterate(9)` |
+| φ(9@ω, 9@9, 9@8, 9@7, 9@6, 9@5, 9@4, 9@3, 9@2, 8@1, (φ(9@ω, 9@9, 9@8, … | (10{ω^9·9+ω^8·9+ω^7·9+ω^6·9+ω^5·9+ω^4·9+ω^3·9+ω^2·9+ω·9+9})^8 (10{ω^9·9+ω^8·9+ω^7·9+ω^6·9+ω^5· … | `!2.000Aa10` | f_{ω^9·9+ω^8·9+ω^7·9+ω^6·9+ω^5·9+ω^4·9+ω^3·9+ω^2·9+ω·9+10}(10) | Level ω^9·9 + …: just above the small Veblen ordinal. Position 10 is written ω. This is 10{ω^ω}10 = `iterate(10)` |
+| φ((ω + 4)@(ω + 5), (ω + 4)@(ω + 4), (ω + 4)@(ω + 3), (ω + 4)@(ω + 2), … | (10{ω^14·14+ω^13·14+ω^12·14+ω^11·14+ω^10·14+ω^9·14+ω^8·14+ω^7·14+ω^6·14+ω^5·14+ω^4·14+ω^3·14+ω … | `!1.000R10` | f_{ω^14·14+ω^13·14+ω^12·14+ω^11·14+ω^10·14+ω^9·14+ω^8·14+ω^7·14+ω^6·14+ω^5·14+ω^4·14+ω^3·14+ω^2·14+ω·14+15}(15) | This is 10{ω^ω}15 = `iterate(15)` |
 
-## 8. Above level ω^ω: named, not read
+## 9. Layers: named, not read
 
-From here MetaNum stores a marker (a "layer"), not a number with digits. The ordinal is the level the marker stands for, written with ψ and Ω: the level with Ω in place of ω, and the argument in its last slot. ψ(Ω^Ω^ω) is the small Veblen ordinal, ψ(Ω^Ω^Ω) the large one, and ψ(Ω↑↑n) climbs to the Bachmann–Howard ordinal.
+A layered value is a marker, not a number with digits: one operator 10{Λ} with Λ ≥ ω^19, applied to the number in the first row. The left column names it twice. The ψ form writes Λ with Ω for ω and the operand's ordinal in the last slot. The φ form is the same thing as a Veblen function with positions: ψ(Ω^(Ω^p·a + …)) = φ(a@(1+p), …), and a position past the countable ones is a list, (1,0) for Ω, (ω,0,0) for Ω²·ω, (1@ω) for Ω^ω. ψ(Ω^Ω^ω) = φ(1@ω) is the small Veblen ordinal, ψ(Ω^Ω^Ω) = φ(1@(1,0)) the large one, and ψ(Ω↑↑n) climbs to the Bachmann–Howard ordinal.
 
 | Ordinal α | g_α(10), as stored | MetaNum prints | FGH, roughly | Note |
 | --- | --- | --- | --- | --- |
-| ψ(Ω^(Ω^(ω^(ω·2)))) | layer 1: (10{ω})^1 (10^)^1 20 | `!2.000AaE20` | f_{ω^ω}(10) | Small Veblen ordinal region. This is 10{ω^ω}(10^20) = `iterate(1e20)` |
-| ψ(Ω^(Ω^ω)) | layer 1: (10{ω})^1 0.375 | `!3.657Aa0` | f_{ω^ω}(10) | MetaNum's value here does not follow its definition (issue #49). This is `itermult(5)` |
-| ψ(Ω^(Ω^(ω^ω^ω^ω^ω^ω))) | layer 1: (10{ω})^1 (10^)^5 10 | `!2.000AaEEEEE10` | f_{ω^ω}(10) | This is `iteraperiate(5)` |
-| ψ(Ω^(Ω^ω)) | layer 1: (10{ω})^1 (10{5})^1 10 | `!2.000AaI10` | f_{ω^ω}(10) | This is `cuboiter(5)` |
-| ψ(Ω^(Ω^ω)·5) | layer 1: (10{ω})^5 10 | `!1.911Ab6` | f_{ω^ω}(10) | This is `expoiter(5)` |
-| ψ(Ω^(Ω^(Ω + 4)·ω)) | layer 1: (10{ω+5})^1 10 | `!1.000Af10` | f_{ω^(ω + 5)}(10) | This is `trioterate(5)` |
-| ψ(Ω^(Ω^(Ω·5 + 9)·ω)) | layer 1: (10{ω·5+10})^1 10 | `!1.000Ek10` | f_{ω^(ω·5 + 10)}(10) | This is `trixxate(5)` |
-| ψ(Ω^(Ω^(Ω^4·ω))) | layer 1: (10{ω^5})^1 10 | `!Aaaaaa10` | f_{ω^(ω^5)}(10) | This is `aperixxate(5)` |
-| ψ(Ω^(Ω^(Ω^2·ω))) | layer 1: (10{ω^3})^1 10 | `!2.000Aaaa10` | f_{ω^(ω^3)}(10) | Past the large Veblen ordinal ψ(Ω^Ω^Ω). This is `epsilonate(3)` = 10{ω^ω^ω}3 |
-| ψ(Ω^(Ω^(Ω^(Ω^2·ω)))) | layer 2: (10{ω^3})^1 10 | `@2.000Aaaa10` | f_{ω^(ω^(ω^3))}(10) | This is `epsilonate(4)` |
-| ψ(Ω↑↑10) | layer 8: (10{ω^3})^1 10 | `<2.000Aaaa10` | f_{ω↑↑10}(10) | This is `epsilonate(10)` |
-| ψ(Ω↑↑100) | layer 98: (10{ω^3})^1 10 | `2.000Aaaa10ε98` | f_{ω↑↑100}(10) | This is `epsilonate(100)` |
-| ψ(Ω↑↑9000000000000000) | layer 8999999999999998: (10{ω^3})^1 10 | `2.000Aaaa10ε8,999,999,999,999,998` | f_{ω↑↑9000000000000000}(10) | MetaNum's ceiling; the Bachmann–Howard ordinal is the limit. This is `epsilonate(9e15)` |
+| φ(ω@(ω·2 + 5)) = ψ(Ω^(Ω^(ω·2 + 4)·ω)) | layer 1: 10{ω^25} on 10 | `!1Aa25` | f_{ω^25}(10) | Level ω^25. Position 25 is written ω·2 + 5. This is 10{ω^ω}25 = `iterate(25)` |
+| φ(1@(ω^(ω·2))) = ψ(Ω^(Ω^(ω^(ω·2)))) | layer 1: 10{ω^ω} on (10^)^1 20 | `!2.000AaE20` | f_{ω^ω}(E20) | Between the small and the large Veblen ordinal. This is 10{ω^ω}(10^20) = `iterate(1e20)` |
+| φ(1@ε_0) = ψ(Ω^(Ω^ε_0)) | layer 1: 10{ω^ω} on (10^)^8 10^10 | `!2.000AaEEEEEEEE10000000000` | f_{ω^ω}(X) | This is 10{ω^ω}(10↑↑10) = `iterate(10^^10)` |
+| φ(1@(1,0), 1@ω) = ψ(Ω^(Ω^Ω + Ω^ω)) | layer 1: 10{ω^ω·2} on 10 | `!Aa1.000Aa10` | f_{ω^ω·2}(10) | The first marker above the large Veblen ordinal. This is 10{ω^ω·2}10 (built by hand) |
+| φ(1@0) = ψ(Ω^(Ω^0)) | layer 1: 10{ω^ω} on 0.375 | `!3.657Aa0` | f_{ω^ω}(0.38) | MetaNum's value here does not follow its definition (issue #49). This is `itermult(5)` |
+| φ(1@(ω^ω^ω^ω^ω^ω)) = ψ(Ω^(Ω^(ω^ω^ω^ω^ω^ω))) | layer 1: 10{ω^ω} on (10^)^4 10^10 | `!2.000AaEEEEE10` | f_{ω^ω}(X) | This is `iteraperiate(5)` |
+| φ(1@η_η_η_η_η_η_η_η_ζ_ζ_ζ_ζ_ζ_ζ_ζ_ζ_ε_ε_ε_ε_ε_ε_ε_ε_ε_0) = ψ(Ω^(Ω^η_η_η_η_η_η_η_η_ζ_ζ_ζ_ζ_ζ_ζ_ζ_ζ_ε_ε_ε_ε_ε_ε_ε_ε_ε_0)) | layer 1: 10{ω^ω} on (10{4})^8 (10↑↑↑)^8 (10↑↑)^8 (10^)^8 10^10 | `!2.000AaI10` | f_{ω^ω}(X) | This is `cuboiter(5)` |
+| φ(4@(1,0), 1@ω) = ψ(Ω^(Ω^Ω·4 + Ω^ω)) | layer 1: 10{ω^ω·5} on 10 | `!1.911Ab6` | f_{ω^ω·5}(10) | This is `expoiter(5)` |
+| φ(ω@(1,4)) = ψ(Ω^(Ω^(Ω + 4)·ω)) | layer 1: 10{ω^(ω + 5)} on 10 | `!1.000Af10` | f_{ω^(ω + 5)}(10) | This is `trioterate(5)` |
+| φ(ω@(5,9)) = ψ(Ω^(Ω^(Ω·5 + 9)·ω)) | layer 1: 10{ω^(ω·5 + 10)} on 10 | `!1.000Ek10` | f_{ω^(ω·5 + 10)}(10) | This is `trixxate(5)` |
+| φ(1@(ω,0,0,0,0)) = ψ(Ω^(Ω^(Ω^4·ω))) | layer 1: 10{ω^(ω^5)} on 10 | `!Aaaaaa10` | f_{ω^(ω^5)}(10) | This is `aperixxate(5)` |
+| φ(1@(ω,0,0)) = ψ(Ω^(Ω^(Ω^2·ω))) | layer 1: 10{ω^(ω^3)} on 10 | `!2.000Aaaa10` | f_{ω^(ω^3)}(10) | This is `epsilonate(3)` = 10{ω^ω^ω}3 |
+| φ(1@(1@(ω,0,0))) = ψ(Ω^(Ω^(Ω^(Ω^2·ω)))) | layer 2: 10{ω^(ω^(ω^3))} on 10 | `@2.000Aaaa10` | f_{ω^(ω^(ω^3))}(10) | This is `epsilonate(4)` |
+| ψ(Ω↑↑10) | layer 8: 10{ω↑↑10} on 10 | `<2.000Aaaa10` | f_{ω↑↑10}(10) | This is `epsilonate(10)` |
+| ψ(Ω↑↑100) | layer 98: 10{ω↑↑100} on 10 | `2.000Aaaa10ε98` | f_{ω↑↑100}(10) | This is `epsilonate(100)` |
+| ψ(Ω↑↑9000000000000000) | layer 8999999999999998: 10{ω↑↑9000000000000000} on 10 | `2.000Aaaa10ε8,999,999,999,999,998` | f_{ω↑↑9000000000000000}(10) | MetaNum's ceiling; the Bachmann–Howard ordinal is the limit. This is `epsilonate(9e15)` |
 
 ## The pattern in one table
 
@@ -221,11 +253,32 @@ From here MetaNum stores a marker (a "layer"), not a number with digits. The ord
 | φ(a, b, η) | applications of 10{ω·a + b} | 10{ω·a + b + 1}(…) | f_(ω·a+b+1) |
 | φ(1, 0, 0, 0) (Ackermann) | applications of 10{ω²} | about 10{ω²+1}11 | f_(ω²+1) |
 | φ(1, 0, …, 0) with k zeros | applications of 10{ω^(k−1)} | about 10{ω^(k−1)+1}11 | f_(ω^(k−1)+1) |
-| small Veblen ordinal ψ(Ω^Ω^ω) | the number of arguments | about 10{ω^ω}10 | f_(ω^ω) |
-| large Veblen ordinal ψ(Ω^Ω^Ω) | applications of 10{ω^ω} | about 10{ω^ω+1}11 | f_(ω^ω+1) |
-| ψ(Ω^Ω^Ω^ω) | | about 10{ω^ω^ω}10 | f_(ω^ω^ω) |
+| small Veblen ordinal φ(1@ω) = ψ(Ω^Ω^ω) | the number of arguments | level ω^9, count 9: between 10{ω^ω}9 and 10{ω^ω}10 | f_(ω^ω) |
+| φ(1@P), P a larger position | | 10{ω^(g(P)−1)}…, and 10{ω^ω}(g(P)) once g(P) is huge | f_(ω^ω) |
+| large Veblen ordinal φ(1@(1,0)) = ψ(Ω^Ω^Ω) | applications of 10{ω^ω} | about 10{ω^ω+1}11 | f_(ω^ω+1) |
+| φ(1@(1@ω)) = ψ(Ω^Ω^Ω^ω) | | about 10{ω^ω^ω}10 | f_(ω^ω^ω) |
 | Bachmann–Howard ψ(Ω↑↑ω) | the height of the Ω tower | about 10{ε₀}10 (MetaNum's ceiling) | f_(ε₀) |
 
-Some tables list the large Veblen ordinal at f_(ω^ω^ω). Counting it the same way as Γ₀ (which is f_(ω+1),
-not f_(ω^ω), and is checked numerically above) puts it at f_(ω^ω+1): it is what you get by iterating
-the level-ω^ω operator, exactly as Γ₀ is what you get by iterating the level-ω operator.
+## The large Veblen ordinal is at f_(ω^ω+1)
+
+1. **By counting.** LVO[n] is φ(1@φ(1@…)) nested n deep. One φ(1@P) with a huge position is one application
+   of the level-ω^ω operator: g(φ(1@P)) = 10{ω^ω}(g(P)). Nesting it 10 times is the level-ω^ω operator applied
+   10 times, and "apply level L about n times" is level L+1 at n. The same step takes φ(λ, 0) (one
+   application of 10{ω}) to Γ₀ (level ω+1), and that one is checked numerically in section 5.
+2. **By an outside table.** The Googology Wiki's slow-growing hierarchy page lists
+   g_Γ₀(n) ≈ {n,n,1,2}, g_φ(1,0,0,0)(n) ≈ {n,n,1,1,2}, g_SVO(n) ≈ {n,n+2 (1) 2} and g_LVO(n) ≈ {n,n,2 (1) 2}
+   in array notation (it writes SVO as ϑ(Ω^ω) and LVO as ϑ(Ω^Ω)). Those are f_(ω+1), f_(ω²+1), f_(ω^ω) and
+   f_(ω^ω+1): the four values this table gives.
+3. **Where f_(ω^ω^ω) comes from.** There are two ψ-like functions in use. In the one used here,
+   LVO = ψ(Ω^Ω^Ω). In Weiermann's ϑ, LVO = ϑ(Ω^Ω) and ϑ(Ω^Ω^ω) is a larger ordinal, ψ(Ω^Ω^Ω^ω) here. "Replace
+   Ω by ω" works on the ϑ form (give or take +1): ϑ(Ω^Ω) → ω^ω, ϑ(Ω^Ω^ω) → ω^ω^ω. Applied to the ψ form of
+   the LVO it gives ω^ω^ω, one exponent too many. The same slip would put Γ₀ = ψ(Ω^Ω) at f_(ω^ω) instead of
+   f_(ω+1). The rule for the ψ used here: ψ(Ω^X) is about f_(X with ω for Ω, plus 1).
+
+## What MetaNum cannot store
+
+Above level ω^18 a MetaNum is "one operator applied once", so most values in sections 7 and 9 have no exact
+form. In particular 10{ω^ω} applied twice has none: MetaNum's own `iterate(iterate(1e20))` returns
+`[[20,1],[2,0,1]]` at layer 1, and `expoiter(2)`, defined as 10{ω^ω·2}2, returns the same shape
+`[[10],[2,0,1]]`. Those are two very different numbers ((10{ω^ω})²(x) is far below 10{ω^ω+1}(3), which
+is far below 10{ω^ω·2}(2)). This table reads the rows as one level, the way MetaNum's README defines a layer.

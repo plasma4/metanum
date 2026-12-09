@@ -4,14 +4,17 @@
 //   const inv = makeSGHInverse(MetaNum).forBase(10);
 //   inv.read(MetaNum(10).tetr(10))          → { text: 'ε_0', kind: 'exact', … }
 //   inv.read(MetaNum.GRAHAMS_NUMBER)        → { text: 'φ(φ(φ(Γ_5 + 1, 0), 0), 0)', kind: 'counts', … }
-//   inv.read(MetaNum(10).epsilonate(3))     → { text: 'ψ(Ω^Ω^(Ω^2·ω))', kind: 'level', … }
+//   inv.read(MetaNum(10).epsilonate(3))     → { text: 'φ(1@(ω,0,0))', psi: 'ψ(Ω^Ω^(Ω^2·ω))', kind: 'level', … }
 //
 // Three regions, and what "accurate" means in each (`kind`):
 //   exact   below Γ₀            sgh-engine.js: every stored digit is read (two-argument Veblen).
 //   counts  Γ₀ to level ω^ω     sgh-veblen.js: the top row's level and count are read exactly and the
 //                               rows below it as far as they are visible (several-argument Veblen).
 //   level   above level ω^ω     MetaNum stores a marker here, not a number with digits. The reader
-//                               names the level the marker stands for, in ψ notation.
+//                               names the level the marker stands for, as a Veblen function with
+//                               positions (`text`, the @ notation) and in ψ notation (`psi`).
+// Positions are written in base b like every other number: at base 10 the 10th position is ω, so a
+// row with ten level digits reads φ(…@ω, …) and the small Veblen ordinal φ(1@ω) is such a row.
 // `trunc` means lower terms exist but are not stored in the number.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
@@ -24,42 +27,69 @@
   const num = (x) => (x instanceof M ? x : M(x));
 
   // ───────────── level names above ω^ω ─────────────
-  // A layered value is "level ω^ω^…^β (layer many ω's) applied to an argument". Operators and ordinals
-  // correspond by writing the level with Ω for ω: the successor-level operator 10{β+1} is the function
-  // η ↦ ψ(Ω^β̂·(1+η)), and a limit-level operator 10{λ} applied to X is ψ(Ω^(λ̂ with ξ in its slot)),
-  // ξ the ordinal of X. `slot` writes that last form. Expressions: { lv } (digits) or { exp: expression }.
-  const lvOmega = (lv, O) => {
-    if (!lv.length) return '0';
-    const parts = [];
-    for (let i = lv.length - 1; i >= 0; i--) if (lv[i]) parts.push(i === 0 ? String(lv[i]) : (i === 1 ? O : O + '^' + i) + (lv[i] > 1 ? '·' + lv[i] : ''));
-    return parts.join(' + ');
-  };
+  // A layered value is 10{Λ}(X): one operator of level Λ ≥ ω^ω applied to the number X in the first row.
+  // Λ is kept as a tree: a list of terms { e, c } for ω^e·c, highest first; e is such a list again and
+  // [] is 0. A coefficient is a number, or the text of a countable ordinal.
+  // Operators and ordinals correspond by writing Ω for ω in the level: 10{Λ}(X) is ψ(Ω^Λ'), where Λ' is
+  // Λ[ξ] (Λ's fundamental sequence at ξ, the ordinal of X) with Ω for ω. And ψ(Ω^(Ω^p·a + …)) is the
+  // Veblen function φ(a@(1+p), …): that is the @ notation, with a position past the countable ones
+  // written as a list, (1,0) for Ω and (1@ω) for Ω^ω.
+  const NAT = (n) => (n > 0 ? [{ e: [], c: n }] : []);
+  const digitsTree = (lv) => { const out = []; for (let i = lv.length - 1; i >= 0; i--) if (lv[i]) out.push({ e: NAT(i), c: lv[i] }); return out; };
+  const isNatTree = (t) => t.length === 0 || (t.length === 1 && t[0].e.length === 0 && typeof t[0].c === 'number');
+  const natOf = (t) => (t.length ? t[0].c : 0);
   const wrapped = (s) => { // is s one parenthesised group already?
     if (s[0] !== '(') return false;
     for (let i = 0, d = 0; i < s.length; i++) { if (s[i] === '(') d++; else if (s[i] === ')' && --d === 0) return i === s.length - 1; }
     return false;
   };
-  const paren = (s) => (/^[^ +·^]+$/.test(s) || wrapped(s) ? s : '(' + s + ')');
-  function exprText(x, O) { return x.exp ? O + '^' + paren(exprText(x.exp, O)) : lvOmega(x.lv, O); }
-  // the Ω-form of a limit level with ξ (a string) in its fundamental-sequence slot
-  function slot(x, xi) {
-    if (x.exp) {
-      const e = x.exp;
-      if (!e.exp && e.lv[0] >= 1) { // ω^(γ+1)[ξ] = ω^γ·ξ
-        const g = e.lv.slice(); g[0] -= 1;
-        const gt = V.trim(g);
-        return gt.length ? 'Ω^' + paren(lvOmega(gt, 'Ω')) + '·' + paren(xi) : xi;
-      }
-      return 'Ω^' + paren(slot(e, xi));
+  const paren = (s) => (/^[^ +·^,@]+$/.test(s) || wrapped(s) ? s : '(' + s + ')');
+  // nf writes a whole number (the reader passes "in base b": 10 is ω at base 10)
+  function treeText(t, O, nf = String) {
+    if (!t.length) return '0';
+    return t.map((x) => {
+      const c = typeof x.c === 'number' ? (x.c === 1 ? '' : paren(nf(x.c))) : paren(x.c);
+      if (!x.e.length) return typeof x.c === 'number' ? nf(x.c) : x.c;
+      const base = isNatTree(x.e) && natOf(x.e) === 1 ? O : O + '^' + paren(treeText(x.e, O, nf));
+      return c ? base + '·' + c : base;
+    }).join(' + ');
+  }
+  // Λ[ξ]: the fundamental sequence goes into the lowest term (null when Λ is not a limit)
+  function slotTree(t, xi) {
+    if (!t.length) return null;
+    const last = t[t.length - 1], head = t.slice(0, -1);
+    if (!last.e.length) return null;
+    if (typeof last.c === 'number' && last.c > 1) head.push({ e: last.e, c: last.c - 1 });
+    const e = last.e, low = e[e.length - 1];
+    if (!low.e.length && typeof low.c === 'number') { // ω^(γ+1)[ξ] = ω^γ·ξ
+      const g = e.slice(0, -1);
+      if (low.c > 1) g.push({ e: [], c: low.c - 1 });
+      head.push({ e: g, c: xi });
+    } else head.push({ e: slotTree(e, xi), c: 1 }); // ω^λ[ξ] = ω^(λ[ξ])
+    return head;
+  }
+  const coefText = (c, nf) => (typeof c === 'number' ? paren(nf(c)) : paren(c));
+  // a position past the countable ones: a list (c_k, …, c_0) for Ω^k·c_k + … + c_0, or (c@position, …)
+  function listPos(e, nf) {
+    if (e.every((x) => isNatTree(x.e)) && natOf(e[0].e) <= 8) {
+      const n = natOf(e[0].e), cells = [];
+      for (let i = 0; i <= n; i++) cells.push('0');
+      for (const x of e) cells[n - natOf(x.e)] = coefText(x.c, nf);
+      return '(' + cells.join(',') + ')';
     }
-    // a digit level: lower the lowest non-zero digit, put ξ one position down
-    const lv = x.lv.slice();
-    let j = 0;
-    while (!lv[j]) j++;
-    lv[j] -= 1;
-    const rest = lvOmega(V.trim(lv), 'Ω');
-    const s = (j - 1 === 0 ? '' : j - 1 === 1 ? 'Ω·' : 'Ω^' + (j - 1) + '·') + paren(xi);
-    return rest === '0' ? s : rest + ' + ' + s;
+    return '(' + e.map((x) => coefText(x.c, nf) + '@' + (isNatTree(x.e) ? paren(nf(natOf(x.e))) : innerPos(x.e, nf))).join(', ') + ')';
+  }
+  const isCountable = (e) => e.length === 1 && e[0].e.length === 0; // a single coefficient: a countable ordinal
+  const innerPos = (e, nf) => (isCountable(e) ? coefText(e[0].c, nf) : listPos(e, nf));
+  // ψ(Ω^tree) as a Veblen function: the term Ω^p·a is a at position 1+p
+  function veblenText(tree, nf = String) {
+    return 'φ(' + tree.map((x) => {
+      let pos;
+      if (!x.e.length) pos = '1';
+      else if (isCountable(x.e)) pos = typeof x.e[0].c === 'number' ? paren(nf(x.e[0].c + 1)) : paren(x.e[0].c);
+      else pos = listPos(x.e, nf);
+      return coefText(x.c, nf) + '@' + pos;
+    }).join(', ') + ')';
   }
 
   function forBase(b) {
@@ -76,8 +106,18 @@
       return high(x, depth + 1);
     }
     const digitOrd = (d) => eng.maxOrdInt(d);
-    // φ(level digits as ordinals; η)
-    const termOf = (lv, eta) => V.phiTerm(lv.map(digitOrd), eta);
+    // φ(level arguments by digit index; η). Digit index i is position i+1, and a position from b up is
+    // written as an ordinal (position b is ω), the way every other number is.
+    function termFrom(ords, eta) {
+      const args = [], tf = [];
+      ords.forEach((a, i) => {
+        if (!a || !a.length) return;
+        if (i + 1 < b) args[i] = a; else tf.push({ p: eng.maxOrdInt(i + 1), a });
+      });
+      for (let i = 0; i < args.length; i++) if (!args[i]) args[i] = V.ZERO;
+      return V.phiTerm(args, eta, tf);
+    }
+    const termOf = (lv, eta) => termFrom(lv.map(digitOrd), eta);
 
     // Γ₀ and above, below level ω^ω: read the top row
     function high(v, depth) {
@@ -132,35 +172,48 @@
       o[j] -= 1;
       const args = o.map(digitOrd);
       args[j - 1] = xi;
-      return V.phiTerm(args, V.ZERO);
+      return termFrom(args, V.ZERO);
     }
 
-    // above level ω^ω: name the level the marker stands for
-    function layerLevel(t) {
-      if (t.layer > 4) return null; // a tower too tall to write out
-      let x = { lv: t.lv.length ? t.lv : [1] };
-      for (let i = 0; i < t.layer; i++) x = { exp: x };
-      return x;
+    // above level ω^ω: name the level the marker stands for.
+    // The rows are the level: Λ = Σ ω^(row level)·count, under `layer − 1` more ω^. The first row is the
+    // number the operator is applied to, as MetaNum prints it (`!Aa` then a number). With no rows, the
+    // first row is the level's own digits and the operand is 10.
+    function layerTree(v) {
+      const j = v.toJSON();
+      if (j.layer > 4) return null; // a tower too tall to write out
+      const a = j.array;
+      let tree = [], arg = null;
+      if (a.length > 1) {
+        for (let i = a.length - 1; i >= 1; i--) tree.push({ e: digitsTree(V.rowLevel(a[i])), c: a[i][0] });
+        arg = M.fromObject({ sign: 1, layer: 0, array: [a[0].slice()] });
+      } else {
+        const r0 = a[0];
+        for (let i = r0.length - 1; i >= 1; i--) if (r0[i]) tree.push({ e: NAT(i), c: r0[i] });
+        if (r0[0] >= 1) tree.push({ e: [], c: Math.floor(r0[0]) });
+      }
+      for (let i = 1; i < j.layer; i++) tree = [{ e: tree, c: 1 }];
+      return { tree, arg };
     }
     function readLayer(v) {
-      const t = V.top(v), x = layerLevel(t);
-      if (!x) {
+      const t = V.top(v), L = layerTree(v);
+      if (!L) {
         const h = t.layer + 2; // ω^ω^…^(ω^k) with `layer` ω's is about a tower of layer+2
         const text = 'ψ(Ω↑↑' + h + ')';
-        return { ord: null, text, html: text, trunc: true, kind: 'level', level: 'ω↑↑' + h,
+        return { ord: null, text, psi: text, html: text, trunc: true, kind: 'level', level: 'ω↑↑' + h,
           note: 'a tower of ' + h + ' ω\'s; ψ(Ω↑↑n) climbs to the Bachmann–Howard ordinal as n grows' };
       }
-      // the argument the level is applied to: the first row, when it is a plain number or an E-form
-      const r0 = v.toJSON().array[0];
-      let xi = 'ω';
-      if (r0.length <= 2 && r0[0] > 0) {
-        const arg = M.fromObject({ sign: 1, layer: 0, array: [r0] });
-        if (arg.gt(b)) { const r = readOrd(arg, 0); xi = V.text(r.ord) + (r.trunc ? ' + …' : ''); }
-      }
-      const level = exprText(x, 'ω');
-      const text = 'ψ(Ω^' + paren(slot(x, xi)) + (t.count > 1 ? '·' + t.count : '') + ')';
-      return { ord: null, text, html: text.replace(/</g, '&lt;'), trunc: true, kind: 'level', level,
-        note: 'above level ω^ω MetaNum stores a marker: this names the level ' + level + ' it stands for' };
+      // ξ: the ordinal of the operand
+      let xi = V.text(eng.maxOrdInt(b));
+      if (L.arg && L.arg.gt(b)) { const r = readOrd(L.arg, 0); xi = V.text(r.ord) + (r.trunc ? ' + …' : ''); }
+      else if (L.arg) xi = V.text(eng.maxOrdInt(Math.floor(L.arg.toNumber()))); // an operand below 1 reads 0
+      const level = treeText(L.tree, 'ω');
+      const slotted = slotTree(L.tree, xi) || L.tree;
+      const nf = (n) => V.text(eng.maxOrdInt(n)); // numbers in base b, like the rest of the reader
+      const psi = 'ψ(Ω^' + paren(treeText(slotted, 'Ω', nf)) + ')';
+      const text = veblenText(slotted, nf);
+      return { ord: null, text, psi, html: text.replace(/</g, '&lt;'), trunc: true, kind: 'level', level,
+        note: 'above level ω^ω MetaNum stores a marker: this names the level ' + level + ' it stands for (' + psi + ')' };
     }
 
     function read(v, opts = {}) {
@@ -189,7 +242,7 @@
       const n = (x) => (x >= 1e6 ? x.toExponential(2).replace('+', '') : String(Math.round(x * 100) / 100));
       const lg2 = 3.321928094887362; // log2(10); f_2(n) = n·2^n is about 2^n
       if (t.kind === 'plain') return v.lt(1024) ? '—' : 'f_2(' + n(v.log10().toNumber() * lg2) + ')';
-      if (t.kind === 'layer') { const x = layerLevel(t); return 'f_{' + (x ? exprText(x, 'ω') : 'ω↑↑' + (t.layer + 2)) + '}(' + b + ')'; }
+      if (t.kind === 'layer') { const L = layerTree(v); return 'f_{' + (L ? treeText(L.tree, 'ω') : 'ω↑↑' + (t.layer + 2)) + '}(' + (!L || !L.arg ? 10 : L.arg.lt(1e6) ? n(L.arg.toNumber()) : L.arg.toString().length <= 14 ? L.arg.toString() : 'X') + ')'; }
       if (t.lv.length === 1) {
         const k = t.lv[0]; // operator level k: the value is about 10{k+1}(count + 2)
         if (k === 1 && t.count <= 2) { // 10^a or 10^10^a: one or two rounds of f_2

@@ -12,10 +12,10 @@ to λ). At base 10 the result is "write the ordinal, then read every ω as 10".
 | File | What it does | Range |
 | --- | --- | --- |
 | `sgh-engine.js` | ordinal → value and value → ordinal, two-argument Veblen φ(λ, η) | below Γ₀ |
-| `sgh-veblen.js` | ordinal → value for φ with any number of arguments | below the small Veblen ordinal |
+| `sgh-veblen.js` | ordinal → value for φ with any number of arguments, and with ordinal positions (`φ(1@ω)`) | below the large Veblen ordinal; exact while MetaNum can store the value |
 | `sgh-inverse.js` | value → ordinal for any MetaNum value | up to MetaNum's ceiling |
 | `sgh-literal.js` | the first engine: the recurrences evaluated step by step | up to 19 arrows; kept as a test reference |
-| `TABLE.md` | 171 rows of ordinal, stored value, MetaNum print, FGH level | made by `make-table.cjs` |
+| `TABLE.md` | 179 rows of ordinal, stored value, MetaNum print, FGH level | made by `make-table.cjs` |
 
 Each `.js` file is a factory that takes the MetaNum constructor. In a browser the globals are
 `makeSGHEngine`, `makeSGHVeblen`, `makeSGHInverse`. All three run on stock MetaNum 2.2.1 and on the
@@ -31,29 +31,45 @@ const v = V.forBase(10);
 v.g(V.parse('z_0')).value;            // [[1e10, 8, 10]]            = 10↑↑↑12
 v.g(V.parse('phi(1,0,0)')).value;     // [[1e10, 8], [9, 0, 1]]     = Γ₀
 v.g(V.parse('phi(1,0,0,0)')).value;   // … [9, 0, 1], [9, 0, 0, 1]  = the Ackermann ordinal
+v.g(V.parse('phi(1@w)')).value;       // top row [9, 0,0,0,0,0,0,0,0,0, 1]: the small Veblen ordinal, level ω^9
+v.g(V.parse('phi(1@w*2)'));           // { value: [[10],[1,19]] at layer 1, marker: true, note }: level ω^19, a lower bound
 
 // value → ordinal
 const inv = I.forBase(10);
 inv.read(M(10).tetr(10));             // { text: 'ε_0', kind: 'exact', fgh: 'f_3(10)', trunc: false, ord }
 inv.read(M(10).expande(10.5));        // { text: 'Γ_0 + …', kind: 'counts', fgh: 'f_{ω+1}(11)', trunc: true }
-inv.read(M(10).epsilonate(3));        // { text: 'ψ(Ω^(Ω^(Ω^2·ω)))', kind: 'level', fgh: 'f_{ω^(ω^3)}(10)' }
+inv.read(M(10).iterate(10));          // { text: 'φ(9@ω, 9@9, …)', kind: 'counts' }: position 10 is written ω
+inv.read(M(10).epsilonate(3));        // { text: 'φ(1@(ω,0,0))', psi: 'ψ(Ω^(Ω^(Ω^2·ω)))', kind: 'level', fgh: 'f_{ω^(ω^3)}(10)' }
 ```
 
 ## Notation
 
 Cantor normal form plus the Veblen function. Input accepts
-`w ω e_x ε_x z_x ζ_x eta_x η_x G_x Γ_x phi(a,b) phi(a,b,c,…) φ(…) + * ^`.
+`w ω e_x ε_x z_x ζ_x eta_x η_x G_x Γ_x phi(a,b) phi(a,b,c,…) phi(a@p, …) SVO φ(…) + * ^`.
 
 - φ(0, η) = ω^η, φ(1, η) = ε_η, φ(2, η) = ζ_η, φ(3, η) = η_η.
 - φ(1, 0, η) = Γ_η. φ(1, 0, 0, 0) is the Ackermann ordinal.
 - Any argument may be any ordinal of the notation: `phi(w^2, 0)`, `phi(e_0, 0)`, `phi(G_0, 1, 0)`.
+- **Positions with @.** `phi(a@p)` puts a at position p. Positions count from the right and the last
+  argument is position 0, so φ(1@2) = φ(1, 0, 0) = Γ₀ and φ(1@n) is 1 followed by n zeros. Several
+  can be given: `phi(1@w, 3@2, 5)` (a bare last item is position 0).
+- **A position may be an ordinal.** φ(1@ω) is the *small Veblen ordinal* (SVO): the limit of
+  φ(1@1), φ(1@2), φ(1@3), …, that is, of adding arguments. Then φ(1@ω, 1) is the next ordinal closed
+  under every finite position, φ(2@ω), φ(1@(ω+1)) (the first fixed point of x ↦ φ(x@ω)), φ(1@ε₀),
+  φ(1@φ(1@ω)), and so on. The limit of φ(1@φ(1@…)) is the *large Veblen ordinal* (LVO), the first
+  P with φ(1@P) = P. The notation ends there, as the two-argument one ends at Γ₀.
+- Past the LVO a position is no longer a countable ordinal. It is written as a list: φ(1@(1,0)) is
+  the LVO itself ("position Ω"), φ(1@(1@ω)) = ψ(Ω^Ω^Ω^ω). `parse` does not take these; the inverse
+  prints them as names for MetaNum's layers (below). This is the convention of the googology
+  Discord's "OCFs up to ε_{Ω+1}" table; ψ(Ω^(Ω^p·a + …)) = φ(a@(1+p), …).
 
 The reader writes ordinals in base b: at base 10, level 20 comes back as `φ(ω·2, 0)`, not `φ(20, 0)`.
 Both have the same value. g is only increasing along ordinals written this way.
 
-Above the small Veblen ordinal there is no Veblen form left, so the reader switches to ψ with Ω (an
-ordinal collapsing function: ψ turns an expression in the large symbol Ω into a countable ordinal).
-Small Veblen = ψ(Ω^Ω^ω), large Veblen = ψ(Ω^Ω^Ω), Bachmann–Howard = the limit of ψ(Ω^Ω^…^Ω).
+The reader also gives every layer name with ψ and Ω (an ordinal collapsing function: ψ turns an
+expression in the large symbol Ω into a countable ordinal). Small Veblen = ψ(Ω^Ω^ω) = φ(1@ω), large
+Veblen = ψ(Ω^Ω^Ω) = φ(1@(1,0)), Bachmann–Howard = the limit of ψ(Ω^Ω^…^Ω). No agreed "#" extension of
+the Veblen function was found (two user blogs use # or @@ for different things), so none is implemented.
 
 ## The one idea: a term is a level and a count
 
@@ -110,6 +126,9 @@ time: 12 comes from "b applications on top of the previous base, which already h
    - a digit beyond 2⁵³ cannot be stored as a level: the level rounds up to the next limit level and
      the digit becomes its argument. g(φ(1, λ, 0)) = 10{ω·2}(g(λ)), g(φ(λ, 0, 0)) = 10{ω²}(g(λ)).
    - a count beyond 2⁵³ moves up one level.
+   - a position P that is an ordinal is the digit index g(P) − 1, because φ(1@ω)[b] = φ(1@b). So at
+     base 10, φ(1@ω) is level ω^9 and φ(1@(ω+1)) is level ω^10. A position beyond 2⁵³ rounds up the
+     same way a digit does: g(φ(1@P)) = 10{ω^ω}(g(P)).
 7. **The inverse** (`sgh-inverse.js`) runs the same rules backwards from the top row: read the level
    and count, turn them into φ(level; η), then read what is below as η.
 
@@ -120,8 +139,8 @@ time: 12 comes from "b applications on top of the previous base, which already h
 | kind | Region | What is read |
 | --- | --- | --- |
 | `exact` | below Γ₀ | every stored digit. Without `trunc`, g(ord) equals the value. |
-| `counts` | Γ₀ up to level ω^ω | the top row's level and count exactly, and the rows below as far as they are stored. |
-| `level` | above level ω^ω | MetaNum stores a layer marker here, not digits. The reader names the level the marker stands for. `ord` is null; use `text`. |
+| `counts` | Γ₀ up to level ω^19 (layer 0) | the top row's level and count exactly, and the rows below as far as they are stored. |
+| `level` | layers | MetaNum stores a marker here, not digits. The reader names the level the marker stands for: `text` as φ with positions, `psi` with ψ and Ω. `ord` is null. |
 
 "Exact" always means "equal at the precision a MetaNum stores": a bottom mantissa plus whole counts.
 `trunc` means lower terms exist but are not stored in the number (shown as "+ …").
@@ -132,25 +151,48 @@ time: 12 comes from "b applications on top of the previous base, which already h
   9.9·10¹⁵ can come back off by a few units.
 - Far up, several ordinals share one stored value (φ(ε₀, 0) and φ(ε₀, 1), for example). The reader
   returns the simplest.
-- **Rows with more than 11 level digits** (level ω^10 and up, written as a coefficient row) do not
-  work in MetaNum, so the Veblen form stops at 11 arguments; `iterate` takes over from there.
+- **Numbers are written in base b, positions too.** At base 10 the 10th position is ω, so
+  `iterate(10)` reads φ(9@ω, 9@9, …). At base 2 position 2 is already ω: g(Γ₀)(2) = g(φ(1@ω))(2), and
+  the reader returns the larger ordinal.
+- **A row holds 19 level digits**, so levels below ω^19 are stored exactly: at base 10 every position
+  below ω·2. For anything higher `g()` returns `{ value, marker: true, note }`: the value is MetaNum's
+  marker for the level (what `iterate` returns), and the true g is at least that.
 
-### Not independently checked
+### Layers: what a marker is taken to mean
 
-- The unit offsets above level ω (the "b−1 or b applications per step" in rule 6) are derived from
-  the fundamental sequences and checked against each other and against MetaNum's operators
-  (Γ₀ lies between `expande(10)` and `expande(11)`, the Ackermann ordinal between `megote(10)` and
-  `megote(11)`). There is no second implementation to compare with, as there is below Γ₀.
-- Above level ω^ω the names depend on MetaNum's own values, and several of those do not follow their
+A layer-1 value is read as **one operator 10{Λ}, Λ = Σ ω^(row level)·count, applied to the number in
+the first row** (each further layer puts one more ω^ under Λ). This is how MetaNum's README defines a
+layer and how `format()` prints one. MetaNum's own functions do not all agree with it:
+
+- `iterate(iterate(1e20))` returns `[[20,1],[2,0,1]]`, using the count for "applied twice", while
+  `expoiter(2)` (10{ω^ω·2}2) returns the same shape `[[10],[2,0,1]]`. (10{ω^ω})²(x) is far below
+  10{ω^ω·2}(2).
+- `cuboiter(3)` and `iteraperiate(y)` put level terms into the first row.
+- So 10{ω^ω} applied twice has no MetaNum form, and neither does the large Veblen ordinal's value
+  (10{ω^ω} applied 10 times, about 10{ω^ω+1}11). It lies above every `!Aa…` marker with count 1 and
+  below `[[10],[2,0,1]]`.
+
+### What is checked, and how
+
+- **Below Γ₀:** two independent implementations (`sgh-engine.js`, `sgh-literal.js`) agree.
+- **Γ₀ to the LVO:** each closed form is checked against the fundamental sequence it comes from,
+  evaluated as a term: g(φ(1@ω)) = g(φ(1@b)), g(φ(1@ω, 1)) = g(φ(1@b, SVO+1)),
+  g(φ(2@ω)) = g(φ(1@ω, 1@b)), g(φ(1@(ω+1))) = x ↦ φ(x@ω) nested b+1 times, at bases 10, 3 and 2. The
+  values are also bracketed by MetaNum's operators: Γ₀ between `expande(10)` and `expande(11)`, the
+  Ackermann ordinal between `megote(10)` and `megote(11)`, φ(1@(ω+k)) between `iterate(9+k)` and
+  `iterate(10+k)`. There is no second implementation here.
+- **FGH levels:** `TABLE.md` puts Γ₀ at f_(ω+1), SVO at f_(ω^ω), LVO at f_(ω^ω+1). The Googology Wiki's
+  slow-growing hierarchy page lists the same four landmarks in array notation ({n,n,1,2},
+  {n,n,1,1,2}, {n,n+2 (1) 2}, {n,n,2 (1) 2}). The table's last sections give the argument and where
+  the f_(ω^ω^ω) figure for the LVO comes from (mixing ψ with Weiermann's ϑ).
+- **Layer names** depend on MetaNum's own values, and several of those do not follow their
   definitions yet (`itermult`, issue #49; `cuboiter` and the levels above ignore fractional y).
-- FGH levels in `TABLE.md` put the large Veblen ordinal at f_(ω^ω+1). Common tables say f_(ω^ω^ω).
-  The table's last section gives the argument.
 
 ## Tests
 
 ```bash
 node tools/sgh/test-sgh.cjs            # 1,453 checks: sgh-engine.js against sgh-literal.js, ladders, readings at bases 2, 3, 10
-node tools/sgh/test-sgh-high.cjs       # 1,582 checks: several-argument notation, a 52-ordinal ladder, operator landmarks, layer names
+node tools/sgh/test-sgh-high.cjs       # 1,739 checks: several-argument and @ notation, a 68-ordinal ladder, fundamental sequences, operator landmarks, layer names
 node tools/sgh/make-table.cjs          # rewrites TABLE.md
 ```
 

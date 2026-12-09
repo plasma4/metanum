@@ -163,7 +163,9 @@
   const SG = core.SGH;
   const clip = (t, n = 140) => (t.length > n ? t.slice(0, n) + ' …' : t);
   const sghOut = (h) => { $('sghOut').innerHTML = h; };
-  const gTag = (r) => (r.approx
+  const gTag = (r) => (r.marker
+    ? ' <span class="tag model" title="' + esc(r.note || '') + '">level marker: a lower bound</span>'
+    : r.approx
     ? ' <span class="tag model" title="some level needed more than 32 successor steps: the count is extrapolated from the per-step hyper-log increment d_L">≈ extrapolated</span>'
     : ' <span class="tag exact">exact by the rules</span>');
   const sghFail = (e) => sghOut('<div class="err">' + esc(e.message) + '</div>');
@@ -176,6 +178,7 @@
     h += row('FGH level', esc(eng.inv.fgh(r.value)), 'how fast a function must grow to reach this number');
     const binary = SG.isBinary(a);
     const ex = eng.explain(a);
+    if (r.marker) h += row('marker', esc(r.note), 'MetaNum stores levels below ω^19 exactly; past that a value is one operator applied once');
     if (ex.length && !(a.length === 1 && !a[0].lam.length && !a[0].arg.length)) h += row('how', ex.map((x) => esc(clip(x, 220))).join('<br>'), 'S<sub>L</sub>: one successor step at level L; see "levels" and the rules below');
     if (!binary) h += row('how', 'several-argument term: the level is the list of its arguments\' values, and the value is a count of that level\'s operator', 'see the rules below');
     if (a.length && !SG.isSucc(a) && binary) h += row('α[n]', [0, 1, 2, 3].map((n) => 'α[' + n + '] = ' + esc(clip(SG.text(SG.fs(a, n)), 90))).join('<br>'), 'fundamental sequence (φ(λ+1,0)[n] applies φ(λ,·) n+1 times, so ε₀[n] = ω↑↑n)');
@@ -216,7 +219,8 @@
     ['ε₀^ε₀', 'e_0^e_0'], ['ε₁', 'e_1'], ['ε₂', 'e_2'], ['ε_ω', 'e_w'], ['ε_ε₀', 'e_{e_0}'], ['ζ₀ = φ(2,0)', 'z_0'], ['ε_(ζ₀+1)', 'e_{z_0+1}'],
     ['ζ₁', 'z_1'], ['η₀ = φ(3,0)', 'eta_0'], ['φ(4,0)', 'phi(4,0)'], ['φ(ω,0)', 'phi(w,0)'], ['φ(ω,1)', 'phi(w,1)'], ['φ(ω+1,0)', 'phi(w+1,0)'],
     ['φ(ω²,0)', 'phi(w^2,0)'], ['φ(ε₀,0)', 'phi(e_0,0)'], ['Γ₀ = φ(1,0,0)', 'G_0'], ['Γ₁', 'G_1'], ['Γ_ω', 'G_w'], ['φ(1,1,0)', 'phi(1,1,0)'], ['φ(2,0,0)', 'phi(2,0,0)'], ['φ(ω,0,0)', 'phi(w,0,0)'],
-    ['φ(1,0,0,0) Ackermann', 'phi(1,0,0,0)'], ['φ(1,0,0,0,0)', 'phi(1,0,0,0,0)'],
+    ['φ(1,0,0,0) Ackermann', 'phi(1,0,0,0)'], ['φ(1,0,0,0,0)', 'phi(1,0,0,0,0)'], ['φ(1@ω) small Veblen', 'phi(1@w)'], ['φ(1@ω, 1)', 'phi(1@w,1)'], ['φ(2@ω)', 'phi(2@w)'], ['φ(1@(ω+1))', 'phi(1@w+1)'],
+    ['φ(1@ω·2) marker', 'phi(1@w*2)'], ['φ(1@ε₀) marker', 'phi(1@e_0)'],
   ];
   function sghRef() {
     const bases = [...new Set([2, 3, 10, state.b])];
@@ -268,7 +272,8 @@
 <li>base(L) = y<sub>b+1</sub>, where y₀ = 0 and y<sub>k+1</sub> = S<sub>L−1</sub><sup>y<sub>k</sub></sup>(base(L−1))</li>
 </ul>
 <p><b>From level 3 the rules are counting.</b> In S<sub>L</sub>(E) every y after the first is so large that y − E is y, so S<sub>L</sub>(E) is "apply b{L} (b−1) more times to E", and base(L) is "apply b{L} b times to base(L−1)". A MetaNum array stores exactly that, one count per level, so level 10¹⁵ costs the same as level 5. Levels 1 and 2 use the literal recurrences; past 32 steps there they are extrapolated and marked ≈.</p>
-<p><b>Past Γ₀.</b> With more arguments the level is a list: φ(a<sub>k</sub>, …, a<sub>0</sub>, η) counts the operator 10{ω<sup>k</sup>·g(a<sub>k</sub>) + … + g(a<sub>0</sub>)}. A successor level adds b−1 applications per step of η, a limit level b. An argument too large to be a level digit rounds the level up: g(φ(1, λ, 0)) = 10{ω·2}(g(λ)). Above level ω^ω (the small Veblen ordinal) MetaNum stores a marker, and the inverse names its level with ψ and Ω.</p>
+<p><b>Past Γ₀.</b> With more arguments the level is a list: φ(a<sub>k</sub>, …, a<sub>0</sub>, η) counts the operator 10{ω<sup>k</sup>·g(a<sub>k</sub>) + … + g(a<sub>0</sub>)}. A successor level adds b−1 applications per step of η, a limit level b. An argument too large to be a level digit rounds the level up: g(φ(1, λ, 0)) = 10{ω·2}(g(λ)). </p>
+<p><b>Positions with @.</b> φ(a@p) puts a at position p, counted from the right with the last argument at position 0, so φ(1@2) = φ(1,0,0) = Γ₀. A position may be an ordinal: φ(1@ω) is the small Veblen ordinal, the limit of adding arguments. At base b a position p is the level digit ω<sup>g(p)−1</sup>, because φ(1@ω)[b] = φ(1@b). The limit of φ(1@φ(1@…)) is the large Veblen ordinal, where this notation ends. MetaNum stores levels below ω<sup>19</sup> exactly; above that a value is a marker (one operator applied once), the evaluator returns the marker as a lower bound, and the inverse names the marker's level twice: as φ with positions (a position past the countable ones is a list, (1,0) for Ω) and with ψ and Ω.</p>
 <p><b>Inverse.</b> The greedy reading takes the largest L with base(L) ≤ v. It then works down the levels L, L−1, …, 0, solving each time for the largest N with S<sub>L</sub><sup>N</sup>(start) ≤ v and reading N recursively as an ordinal (that recursion is the nesting in ε_ε_ε_…). Any ordinal it returns has g ≤ v. Different ordinals often share the same g, so the reading is "the largest ordinal on this path", not "the" ordinal.</p>
 <p><b>Values at b = 10.</b> ε₀ = 10↑↑10, ε₁ = 10↑↑19, ε_ω = 10↑↑100, ζ₀ = 10↑↑↑12, η₀ ≈ 10↑⁴12, φ(ω,0) ≈ 10↑¹¹12, φ(ω+1,0) ≈ 10↑¹²12. A rule of thumb: one more Veblen level is one more arrow, and the argument adds about b−1 to the height per step.</p>`;
   const sghTry = (f) => () => { try { f(); } catch (e) { sghFail(e); } };

@@ -13,13 +13,17 @@ const arrows = (k) => (k === 1 ? '^' : k === 2 ? '↑↑' : k === 3 ? '↑↑↑
 // the stored structure, outermost operator first: "(10{ω})^9 (10^)^8 10^10" reads "apply 10^ eight times to 10^10, then 10{ω} nine times"
 function describe(v) {
   const j = v.toJSON();
+  if (j.layer) { // a marker: one operator of the named level on the number in the first row
+    const r = inv.read(v), hasRows = j.array.length > 1;
+    return 'layer ' + j.layer + ': 10{' + r.level + '} on ' + (hasRows ? describe(M.fromObject({ sign: 1, layer: 0, array: [j.array[0]] })) : '10');
+  }
   if (j.array.length === 1 && j.array[0].length === 1) { const x = j.array[0][0]; return x < 1e15 ? x.toLocaleString('en-US') : String(x); }
   const parts = [];
   for (let i = j.array.length - 1; i >= 1; i--) { const r = j.array[i]; parts.push('(10{' + V.lvText(V.rowLevel(r)) + '})^' + r[0]); }
   const r0 = j.array[0];
   for (let k = r0.length - 1; k >= 1; k--) if (r0[k]) parts.push('(10' + arrows(k) + ')^' + r0[k]);
   parts.push(r0[0] === 1e10 ? '10^10' : String(+r0[0].toPrecision(6)));
-  const s = (j.layer ? 'layer ' + j.layer + ': ' : '') + (parts.length > 5 ? parts.slice(0, 4).join(' ') + ' …' : parts.join(' '));
+  const s = parts.length > 5 ? parts.slice(0, 4).join(' ') + ' …' : parts.join(' ');
   return s.length > 96 ? s.slice(0, 94) + ' …' : s;
 }
 // a closed form when the value is one operator at a whole height: every lower count saturated at 8
@@ -37,9 +41,9 @@ function print(v) {
 const cell = (s) => String(s).replace(/\|/g, '\\|');
 const row = (name, v, note) => '| ' + cell(name) + ' | ' + cell((closed(v) ? closed(v) + ' = ' : '') + describe(v)) + ' | `' + print(v) + '` | ' + cell(inv.fgh(v)) + ' | ' + (note || '') + ' |';
 const head = (title, blurb) => '\n## ' + title + '\n\n' + blurb + '\n\n| Ordinal α | g_α(10), as stored | MetaNum prints | FGH, roughly | Note |\n| --- | --- | --- | --- | --- |';
-const ord = (s, note) => row(V.text(V.parse(s)), e.g(V.parse(s)).value, note);
+const ord = (s, note) => { const r = e.g(V.parse(s)); return row(V.text(V.parse(s)), r.value, (note || '') + (r.marker ? (note ? '. ' : '') + 'Marker only: the value is at least this' : '')); };
 const short = (t) => (t.length > 72 ? t.slice(0, 70) + '…' : t);
-const val = (name, v, note) => row(short(inv.read(v).text), v, (note ? note + '. ' : '') + 'This is ' + name);
+const val = (name, v, note) => { const r = inv.read(v); return row(short(r.text) + (r.psi && r.psi !== r.text ? ' = ' + short(r.psi) : ''), v, (note ? note + '. ' : '') + 'This is ' + name); };
 const out = [];
 
 out.push(`# SGH reference table (base 10)
@@ -79,17 +83,26 @@ for (const s of ['phi(G_0+1,0)', 'G_1', 'G_2', 'G_9', 'G_w', 'G_{w^w}', 'G_{e_0}
 out.push(val('Graham\'s number', M.GRAHAMS_NUMBER, 'Between Γ₅ and Γ₆'));
 
 out.push(head('6. Four and more arguments: levels ω² to ω^ω', 'φ(1,0,0,0) is the Ackermann ordinal. Each extra argument is one more power of ω in the level. The limit of adding arguments is the small Veblen ordinal.'));
-for (const s of ['phi(1,0,0,0)', 'phi(1,0,0,1)', 'phi(1,0,1,0)', 'phi(1,0,w,0)', 'phi(1,1,0,0)', 'phi(1,w,0,0)', 'phi(2,0,0,0)', 'phi(w,0,0,0)', 'phi(e_0,0,0,0)', 'phi(1,0,0,0,0)', 'phi(1,0,0,0,0,0)', 'phi(1,0,0,0,0,0,0)', 'phi(1,0,0,0,0,0,0,0,0,0,0)']) out.push(ord(s, s === 'phi(1,0,0,0)' ? 'Ackermann ordinal; between 10{ω²+1}10 and 10{ω²+1}11' : s === 'phi(1,0,0,0,0,0,0,0,0,0,0)' ? '11 arguments: level ω^9, the last before ω^ω at base 10' : ''));
+for (const s of ['phi(1,0,0,0)', 'phi(1,0,0,1)', 'phi(1,0,1,0)', 'phi(1,0,w,0)', 'phi(1,1,0,0)', 'phi(1,w,0,0)', 'phi(2,0,0,0)', 'phi(w,0,0,0)', 'phi(e_0,0,0,0)', 'phi(1,0,0,0,0)', 'phi(1,0,0,0,0,0)', 'phi(1,0,0,0,0,0,0)', 'phi(1@9)']) out.push(ord(s, s === 'phi(1,0,0,0)' ? 'Ackermann ordinal; between 10{ω²+1}10 and 10{ω²+1}11' : s === 'phi(1@9)' ? '1 then nine zeros, written φ(1@9): "1 at position 9"' : ''));
 
-out.push(head('7. MetaNum\'s own operators, read back', 'The left column is what the inverse reads from the value. The ordinals look irregular because MetaNum builds 10{β}10 from saturated counts of 8, while φ(…, 0) sits at counts of 9 or 10.'));
+out.push(head('7. Positions that are ordinals: the small Veblen ordinal and up', 'φ(1@ω) is "1 at position ω", the limit of adding arguments: the small Veblen ordinal (SVO). At base 10 position ω is position 10, so g(SVO) = g(φ(1@10)): level ω^9. A position P is the level digit ω^(g(P)−1). MetaNum stores levels below ω^19 exactly, which at base 10 is every position below ω·2. Past that only a marker for the level exists.'));
+for (const [s, note] of [['phi(1@w)', 'Small Veblen ordinal. Between 10{ω^ω}9 and 10{ω^ω}10'], ['SVO+1', ''], ['phi(1@w,1)', 'the next ordinal closed under every finite position: 10 more applications of 10{ω^9}'], ['phi(1@w,w)', ''], ['phi(1@w,e_0)', 'the count passed 2^53: one application of 10{ω^9+1}'],
+  ['phi(1@w,1@1)', 'level ω^9 + 1'], ['phi(1@w,3@2,5)', ''], ['phi(2@w)', 'level ω^9·2'], ['phi(w@w)', 'level ω^9·10'], ['phi(e_0@w)', 'a huge argument at position ω: 10{ω^10} applied to it'], ['phi(1@w+1)', 'level ω^10: first fixed point of x ↦ φ(x@ω)'],
+  ['phi(1@w+2)', ''], ['phi(1@w+9)', 'level ω^18: the last level MetaNum stores exactly'], ['phi(1@w*2)', 'level ω^19. `[[10],[1,19]]` at layer 1 is 10{ω^19}10'], ['phi(1@w^2)', 'level ω^99'], ['phi(1@w^w)', 'level ω^(10^10 − 1)'],
+  ['phi(1@e_0)', 'the position passed 2^53: 10{ω^ω} applied to 10↑↑10'], ['phi(1@G_0)', 'MetaNum cannot hold 10{ω^ω}(g(Γ₀)): same marker as the row above'], ['phi(1@SVO)', 'the second step towards the large Veblen ordinal; same marker again']]) out.push(ord(s, note));
+out.push('| large Veblen ordinal = limit of φ(1@φ(1@…)) = φ(1@(1,0)) = ψ(Ω^Ω^Ω) | 10{ω^ω} applied 10 times, about 10{ω^ω+1}11. No MetaNum form: above every `!Aa…` marker with one count, below `!AaAa10` | — | f_{ω^ω+1}(11) | Not a term of this notation (it is where φ(1@P) = P). See the note at the end |');
+
+out.push(head('8. MetaNum\'s own operators, read back', 'The left column is what the inverse reads from the value. The ordinals look irregular because MetaNum builds 10{β}10 from saturated counts of 8, while φ(…, 0) sits at counts of 9 or 10.'));
 for (const [n, v, note] of [['10{ω}10 = `aperiote(10)`', X.aperiote(10)], ['10{ω+1}3 = `expande(3)`', X.expande(3)], ['10{ω+1}10 = `expande(10)`', X.expande(10), 'Just under Γ₀'], ['10{ω+1}11', X.expande(11), 'Just over Γ₀'],
   ['10{ω+1}64', X.expande(64)], ['10{ω+1}(10^20)', X.expande(1e20)], ['10{ω+2}10 = `multiexpande(10)`', X.multiexpande(10)], ['10{ω·2}10 = `aperioexpande(10)`', X.aperioexpande(10)], ['10{ω·2+1}10 = `explode(10)`', X.explode(10)],
   ['10{ω²}10 = `aperionate(10)`', X.aperionate(10)], ['10{ω²}(10^20)', X.aperionate(1e20)], ['10{ω²+1}10 = `megote(10)`', X.megote(10)], ['10{ω³}10 = `aperiatote(10)`', X.aperiatote(10)], ['10{ω⁴}10 = `aperioguate(10)`', X.aperioguate(10)],
-  ['10{ω^ω}10 = `iterate(10)`', X.iterate(10), 'At base 10 this is still level ω^9·9 + …: just below the small Veblen ordinal']]) out.push(val(n, v, note));
+  ['10{ω^ω}9 = `iterate(9)`', X.iterate(9), 'Level ω^8·8 + …: just below the small Veblen ordinal'], ['10{ω^ω}10 = `iterate(10)`', X.iterate(10), 'Level ω^9·9 + …: just above the small Veblen ordinal. Position 10 is written ω'], ['10{ω^ω}15 = `iterate(15)`', X.iterate(15)]]) out.push(val(n, v, note));
 
-out.push(head('8. Above level ω^ω: named, not read', 'From here MetaNum stores a marker (a "layer"), not a number with digits. The ordinal is the level the marker stands for, written with ψ and Ω: the level with Ω in place of ω, and the argument in its last slot. ψ(Ω^Ω^ω) is the small Veblen ordinal, ψ(Ω^Ω^Ω) the large one, and ψ(Ω↑↑n) climbs to the Bachmann–Howard ordinal.'));
-for (const [n, v, note] of [['10{ω^ω}(10^20) = `iterate(1e20)`', X.iterate(1e20), 'Small Veblen ordinal region'], ['`itermult(5)`', X.itermult(5), 'MetaNum\'s value here does not follow its definition (issue #49)'], ['`iteraperiate(5)`', X.iteraperiate(5)], ['`cuboiter(5)`', X.cuboiter(5)],
-  ['`expoiter(5)`', X.expoiter(5)], ['`trioterate(5)`', X.trioterate(5)], ['`trixxate(5)`', X.trixxate(5)], ['`aperixxate(5)`', X.aperixxate(5)], ['`epsilonate(3)` = 10{ω^ω^ω}3', X.epsilonate(3), 'Past the large Veblen ordinal ψ(Ω^Ω^Ω)'],
+out.push(head('9. Layers: named, not read', 'A layered value is a marker, not a number with digits: one operator 10{Λ} with Λ ≥ ω^19, applied to the number in the first row. The left column names it twice. The ψ form writes Λ with Ω for ω and the operand\'s ordinal in the last slot. The φ form is the same thing as a Veblen function with positions: ψ(Ω^(Ω^p·a + …)) = φ(a@(1+p), …), and a position past the countable ones is a list, (1,0) for Ω, (ω,0,0) for Ω²·ω, (1@ω) for Ω^ω. ψ(Ω^Ω^ω) = φ(1@ω) is the small Veblen ordinal, ψ(Ω^Ω^Ω) = φ(1@(1,0)) the large one, and ψ(Ω↑↑n) climbs to the Bachmann–Howard ordinal.'));
+const layer1 = (a) => M.fromObject({ sign: 1, layer: 1, array: a });
+for (const [n, v, note] of [['10{ω^ω}25 = `iterate(25)`', X.iterate(25), 'Level ω^25. Position 25 is written ω·2 + 5'], ['10{ω^ω}(10^20) = `iterate(1e20)`', X.iterate(1e20), 'Between the small and the large Veblen ordinal'], ['10{ω^ω}(10↑↑10) = `iterate(10^^10)`', X.iterate(X.tetr(10))],
+  ['10{ω^ω·2}10 (built by hand)', layer1([[10], [2, 0, 1]]), 'The first marker above the large Veblen ordinal'], ['`itermult(5)`', X.itermult(5), 'MetaNum\'s value here does not follow its definition (issue #49)'], ['`iteraperiate(5)`', X.iteraperiate(5)], ['`cuboiter(5)`', X.cuboiter(5)],
+  ['`expoiter(5)`', X.expoiter(5)], ['`trioterate(5)`', X.trioterate(5)], ['`trixxate(5)`', X.trixxate(5)], ['`aperixxate(5)`', X.aperixxate(5)], ['`epsilonate(3)` = 10{ω^ω^ω}3', X.epsilonate(3)],
   ['`epsilonate(4)`', X.epsilonate(4)], ['`epsilonate(10)`', X.epsilonate(10)], ['`epsilonate(100)`', X.epsilonate(100)], ['`epsilonate(9e15)`', X.epsilonate(9e15), 'MetaNum\'s ceiling; the Bachmann–Howard ordinal is the limit']]) out.push(val(n, v, note));
 
 out.push(`
@@ -106,13 +119,34 @@ out.push(`
 | φ(a, b, η) | applications of 10{ω·a + b} | 10{ω·a + b + 1}(…) | f_(ω·a+b+1) |
 | φ(1, 0, 0, 0) (Ackermann) | applications of 10{ω²} | about 10{ω²+1}11 | f_(ω²+1) |
 | φ(1, 0, …, 0) with k zeros | applications of 10{ω^(k−1)} | about 10{ω^(k−1)+1}11 | f_(ω^(k−1)+1) |
-| small Veblen ordinal ψ(Ω^Ω^ω) | the number of arguments | about 10{ω^ω}10 | f_(ω^ω) |
-| large Veblen ordinal ψ(Ω^Ω^Ω) | applications of 10{ω^ω} | about 10{ω^ω+1}11 | f_(ω^ω+1) |
-| ψ(Ω^Ω^Ω^ω) | | about 10{ω^ω^ω}10 | f_(ω^ω^ω) |
+| small Veblen ordinal φ(1@ω) = ψ(Ω^Ω^ω) | the number of arguments | level ω^9, count 9: between 10{ω^ω}9 and 10{ω^ω}10 | f_(ω^ω) |
+| φ(1@P), P a larger position | | 10{ω^(g(P)−1)}…, and 10{ω^ω}(g(P)) once g(P) is huge | f_(ω^ω) |
+| large Veblen ordinal φ(1@(1,0)) = ψ(Ω^Ω^Ω) | applications of 10{ω^ω} | about 10{ω^ω+1}11 | f_(ω^ω+1) |
+| φ(1@(1@ω)) = ψ(Ω^Ω^Ω^ω) | | about 10{ω^ω^ω}10 | f_(ω^ω^ω) |
 | Bachmann–Howard ψ(Ω↑↑ω) | the height of the Ω tower | about 10{ε₀}10 (MetaNum's ceiling) | f_(ε₀) |
 
-Some tables list the large Veblen ordinal at f_(ω^ω^ω). Counting it the same way as Γ₀ (which is f_(ω+1),
-not f_(ω^ω), and is checked numerically above) puts it at f_(ω^ω+1): it is what you get by iterating
-the level-ω^ω operator, exactly as Γ₀ is what you get by iterating the level-ω operator.`);
+## The large Veblen ordinal is at f_(ω^ω+1)
+
+1. **By counting.** LVO[n] is φ(1@φ(1@…)) nested n deep. One φ(1@P) with a huge position is one application
+   of the level-ω^ω operator: g(φ(1@P)) = 10{ω^ω}(g(P)). Nesting it 10 times is the level-ω^ω operator applied
+   10 times, and "apply level L about n times" is level L+1 at n. The same step takes φ(λ, 0) (one
+   application of 10{ω}) to Γ₀ (level ω+1), and that one is checked numerically in section 5.
+2. **By an outside table.** The Googology Wiki's slow-growing hierarchy page lists
+   g_Γ₀(n) ≈ {n,n,1,2}, g_φ(1,0,0,0)(n) ≈ {n,n,1,1,2}, g_SVO(n) ≈ {n,n+2 (1) 2} and g_LVO(n) ≈ {n,n,2 (1) 2}
+   in array notation (it writes SVO as ϑ(Ω^ω) and LVO as ϑ(Ω^Ω)). Those are f_(ω+1), f_(ω²+1), f_(ω^ω) and
+   f_(ω^ω+1): the four values this table gives.
+3. **Where f_(ω^ω^ω) comes from.** There are two ψ-like functions in use. In the one used here,
+   LVO = ψ(Ω^Ω^Ω). In Weiermann's ϑ, LVO = ϑ(Ω^Ω) and ϑ(Ω^Ω^ω) is a larger ordinal, ψ(Ω^Ω^Ω^ω) here. "Replace
+   Ω by ω" works on the ϑ form (give or take +1): ϑ(Ω^Ω) → ω^ω, ϑ(Ω^Ω^ω) → ω^ω^ω. Applied to the ψ form of
+   the LVO it gives ω^ω^ω, one exponent too many. The same slip would put Γ₀ = ψ(Ω^Ω) at f_(ω^ω) instead of
+   f_(ω+1). The rule for the ψ used here: ψ(Ω^X) is about f_(X with ω for Ω, plus 1).
+
+## What MetaNum cannot store
+
+Above level ω^18 a MetaNum is "one operator applied once", so most values in sections 7 and 9 have no exact
+form. In particular 10{ω^ω} applied twice has none: MetaNum's own \`iterate(iterate(1e20))\` returns
+\`[[20,1],[2,0,1]]\` at layer 1, and \`expoiter(2)\`, defined as 10{ω^ω·2}2, returns the same shape
+\`[[10],[2,0,1]]\`. Those are two very different numbers ((10{ω^ω})²(x) is far below 10{ω^ω+1}(3), which
+is far below 10{ω^ω·2}(2)). This table reads the rows as one level, the way MetaNum's README defines a layer.`);
 
 process.stdout.write(out.join('\n') + '\n');
