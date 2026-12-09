@@ -21,3 +21,5 @@ jobs:
           node-version: 22
       - name: Run regression suite
         run: npm test
+      - name: Run property suite
+        run: npm run test:properties

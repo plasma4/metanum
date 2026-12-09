@@ -27,6 +27,8 @@ node test_mixed.js
 
 The suite prints one `PASS` / `FAIL` line per assertion and exits non-zero on failure. `node docs/repro/issue-17.js` replays the historical defects tracked in issue #17.
 
+`npm run test:properties` runs the property suite (`test_properties.js`): rules such as "non-decreasing", "inverse undoes forward" and "prints and parses back" over generated families of values. See [`docs/property-tests.md`](docs/property-tests.md). If your change makes a known failure pass, run `node test_properties.js --update-known` and commit the updated `test_properties.known.json`.
+
 When you fix a bug or change parser/formatter behavior:
 
 - add a regression vector to `test_mixed.js` that fails before the fix and passes after it;
