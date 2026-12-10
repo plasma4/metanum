@@ -1176,6 +1176,10 @@
     if (x.eq(other)) return MetaNum.ONE.clone();
     if (x.isInfinite()) return x;
     if (other.isInfinite()) return MetaNum.ZERO.clone();
+    // 0 / y = 0. Must come before the saturation branch: with y above
+    // EE_MAX_SAFE_INTEGER that branch takes log10(0) and 0 / F5 came out as 10
+    // (and 0 mod F5, built on it, as −F5).
+    if (x.eq(MetaNum.ZERO)) return MetaNum.ZERO.clone();
 
     if (x.max(other).gt(MetaNum.EE_MAX_SAFE_INTEGER)) {
       // Only shortcut if the result would be dominated by one operand
@@ -1188,7 +1192,6 @@
       return MetaNum.pow(MetaNum.TEN, logDiff);
     }
 
-    if (x.eq(MetaNum.ZERO)) return MetaNum.ZERO.clone();
     if (isSimple(x) && isSimple(other)) {
       // magnitudeOf: sub-unit operands store the reciprocal — 0.5 / 0.25 must
       // read 0.5 and 0.25, not 2 and 4.
